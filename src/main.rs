@@ -50,10 +50,19 @@ async fn authenticated() -> Result<(Config, MonzoClient)> {
 }
 
 #[derive(Parser)]
-#[command(name = "monzo", version, about = "Modern CLI for Monzo Bank")]
+#[command(
+    name = "monzo",
+    version,
+    about = "Modern CLI for Monzo Bank",
+    arg_required_else_help = true
+)]
 struct Cli {
     #[command(subcommand)]
-    command: Commands,
+    command: Option<Commands>,
+
+    /// Install or update the Monzo agent skill in $CODEX_HOME/skills (default ~/.codex/skills)
+    #[arg(long)]
+    install_skill: bool,
 
     /// Output as JSON (for agent/script consumption)
     #[arg(long, global = true)]
@@ -298,7 +307,15 @@ async fn main() {
 async fn run() -> Result<()> {
     let cli = Cli::parse();
 
-    match cli.command {
+    if cli.install_skill {
+        anyhow::ensure!(
+            cli.command.is_none(),
+            "--install-skill cannot be combined with a command"
+        );
+        return handle_install_skill(cli.json);
+    }
+
+    match cli.command.context("a command is required")? {
         Commands::Auth { action } => handle_auth(action).await,
         Commands::Config => handle_config(),
         Commands::Accounts => handle_accounts(cli.json).await,
@@ -388,6 +405,27 @@ fn handle_config() -> Result<()> {
     let dir = Config::config_dir()?;
     println!("Config directory: {}", dir.display());
     println!("Config file:      {}", dir.join("config.toml").display());
+    Ok(())
+}
+
+fn handle_install_skill(json: bool) -> Result<()> {
+    let codex_home = std::env::var_os("CODEX_HOME")
+        .filter(|path| !path.is_empty())
+        .map(std::path::PathBuf::from)
+        .or_else(|| directories::BaseDirs::new().map(|dirs| dirs.home_dir().join(".codex")))
+        .context("could not determine home directory for skill installation")?;
+    let dir = codex_home.join("skills/monzo-cli");
+    std::fs::create_dir_all(&dir)
+        .with_context(|| format!("failed to create skill directory {}", dir.display()))?;
+    let path = dir.join("SKILL.md");
+    std::fs::write(&path, include_str!("../SKILLS.md"))
+        .with_context(|| format!("failed to write skill {}", path.display()))?;
+
+    if json {
+        println!("{}", serde_json::json!({ "installed": path }));
+    } else {
+        println!("Installed Monzo skill: {}", path.display());
+    }
     Ok(())
 }
 

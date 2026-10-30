@@ -1,3 +1,8 @@
+---
+name: monzo-cli
+description: Use when the user wants to query or manage their Monzo account with the monzo CLI, including transactions, balances, spending insights, pots, exports, and authentication.
+---
+
 # monzo-cli Agent Skill
 
 Use this skill when the user asks anything about their Monzo account: balance, transactions, spending, pots, exports, or auth. Execute the `monzo` CLI directly — do not fabricate data.
@@ -54,7 +59,7 @@ OAuth tokens auto-refresh when expired if client credentials are stored. Playgro
 
 | Flag | Effect |
 |------|--------|
-| `--json` | Machine-readable JSON output. Use with `jq` for scripting. Works on every command. |
+| `--json` | Machine-readable JSON output. Prefer this for reading account data and use `jq` for scripting. |
 
 ---
 

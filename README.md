@@ -168,6 +168,18 @@ cargo build --release
 
 ## Setup
 
+### Agent skill
+
+Install the bundled agent guide for Codex:
+
+```bash
+monzo --install-skill
+```
+
+This creates or updates `~/.codex/skills/monzo-cli/SKILL.md` (or
+`$CODEX_HOME/skills/monzo-cli/SKILL.md` when set). No authentication is needed.
+Restart your agent session to discover the installed skill.
+
 > **Monzo app approval is mandatory for OAuth**  
 > After you run `monzo auth login` and sign in in the browser, **open the Monzo app on your phone and tap to approve the login request** as soon as it appears. Until you **APPROVE** that prompt, Monzo may not issue a usable access token: the CLI will not work properly, and your session / connection often **will not show up or update correctly** on the [developer portal](https://developers.monzo.com/apps/home). Do not skip this step — finish the app approval **before** expecting any OAuth token or API access to work.
 
